@@ -1,0 +1,307 @@
+﻿@model ChangeCalculatorMvc.Models.ChangeCalculatorViewModel
+
+@{
+    ViewData["Title"] = "UK Change Calculator";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #eef2f3, #dfe9f3);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .calculator-card {
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .calculator-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header-custom {
+        padding: 25px;
+    }
+
+    .result-box {
+        background-color: #f8fff8;
+        border: 1px solid #c8e6c9;
+        animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .summary-card {
+        background-color: #ffffff;
+        transition: all 0.3s ease;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .list-group-item {
+        font-size: 18px;
+    }
+
+    .form-control {
+        font-size: 18px;
+    }
+
+    .btn {
+        font-size: 18px;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-7">
+
+            <div class="card shadow-lg border-0 rounded-4 calculator-card">
+
+                <!-- Header -->
+                <div class="card-header bg-primary text-white text-center rounded-top-4 card-header-custom">
+
+                    <h2 class="mb-0">
+                        UK Change Calculator
+                    </h2>
+
+                    <p class="mb-0">
+                        Calculate change using UK denominations
+                    </p>
+
+                    <small class="text-light">
+                        @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+                    </small>
+
+                </div>
+
+                <!-- Body -->
+                <div class="card-body p-4">
+
+                    <form asp-action="Index" method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <!-- Amount Given -->
+                        <div class="mb-4">
+
+                            <label asp-for="AmountGiven"
+                                   class="form-label fw-bold">
+
+                                💷 Amount Given (£)
+
+                            </label>
+
+                            <input asp-for="AmountGiven"
+                                   class="form-control form-control-lg"
+                                   placeholder="Example: 20.00"
+                                   step="0.01" />
+
+                            <span asp-validation-for="AmountGiven"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Product Price -->
+                        <div class="mb-4">
+
+                            <label asp-for="ProductPrice"
+                                   class="form-label fw-bold">
+
+                                🛒 Product Price (£)
+
+                            </label>
+
+                            <input asp-for="ProductPrice"
+                                   class="form-control form-control-lg"
+                                   placeholder="Example: 5.50"
+                                   step="0.01" />
+
+                            <span asp-validation-for="ProductPrice"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2 mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-success btn-lg flex-grow-1">
+
+                                Calculate Change
+
+                            </button>
+
+                            <a asp-action="Index"
+                               class="btn btn-secondary btn-lg">
+
+                                Reset
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                    <!-- Error -->
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="alert alert-danger mt-4">
+                            @Model.ErrorMessage
+                        </div>
+                    }
+
+                    <!-- Result -->
+                    @if (Model.ChangeAmount.HasValue)
+                    {
+                        <div class="result-box mt-4 p-4 rounded-4">
+
+                            <h4 class="text-success fw-bold text-center">
+
+                                Change:
+                                £@Model.ChangeAmount.Value.ToString("0.00")
+
+                            </h4>
+
+                            <hr />
+
+                            <h5 class="fw-bold">
+                                Denomination Breakdown
+                            </h5>
+
+                            @if (Model.Denominations.Any())
+                            {
+                                <ul class="list-group mt-3">
+
+                                    @foreach (var item in Model.Denominations)
+                                    {
+                                        <li class="list-group-item d-flex align-items-center">
+
+                                            <span class="badge bg-success me-3">
+                                                ✓
+                                            </span>
+
+                                            <span>
+                                                @item
+                                            </span>
+
+                                        </li>
+                                    }
+
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="mt-3">
+                                    No change required.
+                                </p>
+                            }
+
+                            <!-- Summary -->
+                            <div class="row text-center mt-4">
+
+                                <div class="col-md-4 mb-3">
+
+                                    <div class="summary-card border rounded-3 p-3">
+
+                                        <h6>Given</h6>
+
+                                        <h4>
+                                            £@Model.AmountGiven.Value.ToString("0.00")
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+
+                                    <div class="summary-card border rounded-3 p-3">
+
+                                        <h6>Price</h6>
+
+                                        <h4>
+                                            £@Model.ProductPrice.Value.ToString("0.00")
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+
+                                    <div class="summary-card bg-success text-white rounded-3 p-3">
+
+                                        <h6>Change</h6>
+
+                                        <h4>
+                                            £@Model.ChangeAmount.Value.ToString("0.00")
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="mt-2">
+
+                                <strong>
+                                    Total Denomination Types Returned:
+                                </strong>
+
+                                <span class="badge bg-info text-dark">
+                                    @Model.Denominations.Count
+                                </span>
+
+                            </div>
+
+                        </div>
+                    }
+
+                    <!-- Footer -->
+                    <div class="text-center mt-4">
+
+                        <hr />
+
+                        <small class="text-muted">
+
+                            © 2026 UK Change Calculator |
+                            Developed by Mahendar Pothagani
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}
