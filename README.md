@@ -89,6 +89,27 @@ The installed version should be compatible with the project's target framework.
 
 ## How to Run
 
+1. Clone the repository:
+
+   git clone https://github.com/Mahender-Pothagani/ChangeCalculatorMvc.git
+
+2. Open the project folder.
+
+3. Open `ChangeCalculatorMvc.sln` or the project in Visual Studio.
+
+4. Restore NuGet packages:
+
+   dotnet restore
+
+5. Build the application:
+
+   dotnet build
+
+6. Run the application:
+
+   dotnet run
+
+7. Open the URL shown in the terminal/browser.
 ### Option 1 – Visual Studio
 
 1. Clone or download the GitHub repository.
